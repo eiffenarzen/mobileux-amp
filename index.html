@@ -10,13 +10,13 @@
     <style>
         /* Variabel CSS & Tema Dark Mode Modern */
         :root {
-            --primary: #6366F1;
-            --primary-hover: #4F46E5;
+            --primary: #818CF8;
+            --primary-hover: #6366F1;
             --bg-color: #0F172A;
             --surface-color: #1E293B;
             --text-main: #F8FAFC;
-            --text-muted: #94A3B8;
-            --danger: #EF4444;
+            --text-muted: #CBD5E1;
+            --danger: #F87171;
             --success: #10B981;
             --glass-bg: rgba(30, 41, 59, 0.75);
             --glass-border: rgba(255, 255, 255, 0.08);
@@ -170,16 +170,18 @@
             height: 100%;
             background: var(--surface-color);
             z-index: 50;
-            transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.3s;
             padding: 24px;
             display: flex;
             flex-direction: column;
             gap: 8px;
             box-shadow: var(--shadow-xl);
+            visibility: hidden;
         }
 
         .drawer.active {
             left: 0;
+            visibility: visible;
         }
 
         .drawer-header {
@@ -214,7 +216,7 @@
         }
 
         .drawer-item.active {
-            background: rgba(99, 102, 241, 0.15);
+            background: rgba(129, 140, 248, 0.15);
             color: var(--primary);
         }
 
@@ -327,7 +329,7 @@
         .card:hover {
             transform: translateY(-6px);
             box-shadow: var(--shadow-xl);
-            border-color: rgba(99, 102, 241, 0.3);
+            border-color: rgba(129, 140, 248, 0.3);
         }
 
         .card.deleted {
@@ -384,12 +386,14 @@
             justify-content: space-between;
             padding: 0 24px;
             transform: translateX(100%);
-            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.4s;
             z-index: 5;
+            visibility: hidden;
         }
 
         .undo-overlay.active {
             transform: translateX(0);
+            visibility: visible;
         }
 
         .undo-text {
