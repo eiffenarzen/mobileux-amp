@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Aplikasi Web Mobile dengan UI/UX Modern">
+    <title>Aplikasi Modern UI</title>
+    <!-- Google Fonts untuk tipografi modern -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* Variabel CSS & Tema Dark Mode Modern */
+        :root {
+            --primary: #6366F1;
+            --primary-hover: #4F46E5;
+            --bg-color: #0F172A;
+            --surface-color: #1E293B;
+            --text-main: #F8FAFC;
+            --text-muted: #94A3B8;
+            --danger: #EF4444;
+            --success: #10B981;
+            --glass-bg: rgba(30, 41, 59, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Container Menyerupai Layar Mobile */
+        .app-container {
+            width: 100%;
+            max-width: 414px;
+            height: 100vh;
+            background-color: var(--bg-color);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 40px rgba(0,0,0,0.8);
+            overflow: hidden;
+        }
+
+        /* Top App Bar */
+        .top-app-bar {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 20;
+            position: sticky;
+            top: 0;
+        }
+
+        .icon-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+
+        /* Hover & Focus state untuk Accessibility */
+        .icon-btn:hover, .icon-btn:focus-visible {
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+        }
+        .icon-btn:active {
+            transform: scale(0.95);
+        }
+
+        .app-title {
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: -0.025em;
+        }
+
+        /* Top Apps Submenu */
+        .top-menu-wrapper {
+            position: relative;
+        }
+
+        .top-submenu {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            background: var(--surface-color);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 8px 0;
+            min-width: 160px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-xl);
+            z-index: 30;
+            visibility: hidden;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+        }
+
+        .top-submenu.active {
+            visibility: visible;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .top-submenu button {
+            background: none;
+            border: none;
+            color: var(--text-main);
+            padding: 12px 20px;
+            text-align: left;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .top-submenu button:hover, .top-submenu button:focus-visible {
+            background: rgba(255, 255, 255, 0.05);
+            outline: none;
+        }
+
+        /* Drawer (Burger Menu) */
+        .drawer-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(3px);
+            z-index: 40;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s;
+        }
+
+        .drawer-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .drawer {
+            position: absolute;
+            top: 0;
+            left: -300px;
+            width: 280px;
+            height: 100%;
+            background: var(--surface-color);
+            z-index: 50;
+            transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: var(--shadow-xl);
+        }
+
+        .drawer.active {
+            left: 0;
+        }
+
+        .drawer-header {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .drawer-item {
+            padding: 14px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            color: var(--text-main);
+            font-weight: 500;
+            text-decoration: none;
+            background: transparent;
+            border: none;
+            text-align: left;
+        }
+
+        .drawer-item:hover, .drawer-item:focus-visible {
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateX(4px);
+            outline: none;
+        }
+
+        .drawer-item.active {
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--primary);
+        }
+
+        /* Tabs Bar */
+        .tabs-bar {
+            display: flex;
+            background: var(--surface-color);
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky;
+            top: 0;
+            z-index: 15;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 16px 0;
+            text-align: center;
+            color: var(--text-muted);
+            cursor: pointer;
+            position: relative;
+            font-weight: 500;
+            font-size: 14px;
+            background: none;
+            border: none;
+            transition: color 0.3s ease;
+        }
+
+        .tab:hover, .tab:focus-visible {
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .tab.active {
+            color: var(--primary);
+        }
+
+        .tab::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--primary);
+            transform: scaleX(0);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .tab.active::after {
+            transform: scaleX(1);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            position: relative;
+            scroll-behavior: smooth;
+        }
+        
+        /* Hilangkan scrollbar default untuk tampilan mobile-like */
+        .main-content::-webkit-scrollbar { width: 0; display: none; }
+        .main-content { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Pull to Refresh Indicator */
+        .refresh-indicator {
+            text-align: center;
+            color: var(--primary);
+            height: 0;
+            overflow: hidden;
+            transition: height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .refresh-indicator.refreshing {
+            height: 60px;
+        }
+
+        .spinner {
+            animation: rotate 1s linear infinite;
+        }
+
+        @keyframes rotate {
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--surface-color);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 1px solid var(--glass-border);
+            position: relative;
+            overflow: hidden;
+            /* Moveover / Hover Animation */
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease, opacity 0.4s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-xl);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        .card.deleted {
+            opacity: 0;
+            transform: scale(0.9);
+            pointer-events: none;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .card-desc {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* Inline Undo Delete (Tanpa Dialog / Notif Konfirmasi) */
+        .delete-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            margin: -8px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            display: flex;
+        }
+
+        .delete-btn:hover, .delete-btn:focus-visible {
+            color: var(--danger);
+            background: rgba(239, 68, 68, 0.1);
+            outline: none;
+            transform: rotate(10deg);
+        }
+
+        .undo-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            transform: translateX(100%);
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 5;
+        }
+
+        .undo-overlay.active {
+            transform: translateX(0);
+        }
+
+        .undo-text {
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .undo-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+
+        .undo-btn:hover, .undo-btn:focus-visible {
+            background: var(--primary-hover);
+            transform: scale(1.05);
+            outline: none;
+        }
+
+        /* Bottom Menu (Navigation Bar) */
+        .bottom-menu {
+            background: var(--surface-color);
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 8px;
+            padding-bottom: calc(12px + env(safe-area-inset-bottom));
+            z-index: 20;
+        }
+
+        .bottom-item {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            flex: 1;
+        }
+
+        .bottom-item:hover, .bottom-item:focus-visible {
+            color: var(--primary);
+            outline: none;
+        }
+
+        .bottom-item.active {
+            color: var(--primary);
+            transform: translateY(-4px);
+        }
+
+        .bottom-item svg {
+            width: 24px;
+            height: 24px;
+            transition: transform 0.3s ease;
+        }
+
+        .bottom-item.active svg {
+            transform: scale(1.15);
+        }
+
+        .bottom-item span {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        /* Accessibilty Focus-Visible Polyfill / Standard */
+        :focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+            border-radius: 4px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Top App Bar -->
+        <header class="top-app-bar">
+            <button class="icon-btn" id="burgerBtn" aria-label="Buka Menu Navigasi" aria-haspopup="menu" aria-expanded="false">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+            </button>
+            <h1 class="app-title">Aktivitas</h1>
+            <div class="top-menu-wrapper">
+                <button class="icon-btn" id="topAppsBtn" aria-label="Menu Aplikasi Tambahan" aria-haspopup="menu" aria-expanded="false">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg>
+                </button>
+                <div class="top-submenu" id="topSubmenu" role="menu" aria-label="Menu Opsi">
+                    <button role="menuitem">Pengaturan Akun</button>
+                    <button role="menuitem">Sinkronisasi</button>
+                    <button role="menuitem" style="color: var(--danger);">Log Keluar</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Drawer Menu -->
+        <div class="drawer-overlay" id="drawerOverlay" aria-hidden="true"></div>
+        <nav class="drawer" id="drawer" role="navigation" aria-label="Navigasi Utama" aria-hidden="true">
+            <div class="drawer-header">
+                <span>Menu Utama</span>
+                <button class="icon-btn" id="closeDrawerBtn" aria-label="Tutup Menu Navigasi">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            <button class="drawer-item active" role="menuitem">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                Beranda
+            </button>
+            <button class="drawer-item" role="menuitem">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                Proyek Saya
+            </button>
+            <button class="drawer-item" role="menuitem">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                Riwayat
+            </button>
+        </nav>
+
+        <!-- Tabs Bar -->
+        <div class="tabs-bar" role="tablist" aria-label="Kategori Data">
+            <button class="tab active" role="tab" aria-selected="true" aria-controls="panel-semua" id="tab-semua">Semua</button>
+            <button class="tab" role="tab" aria-selected="false" aria-controls="panel-penting" id="tab-penting">Penting</button>
+            <button class="tab" role="tab" aria-selected="false" aria-controls="panel-selesai" id="tab-selesai">Selesai</button>
+        </div>
+
+        <!-- Main Content (List Cards) -->
+        <main class="main-content" id="mainContent" role="main">
+            <!-- Pull to Refresh Indicator -->
+            <div class="refresh-indicator" id="refreshIndicator" aria-live="polite">
+                <svg class="spinner" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="6"></line><line x1="12" y1="18" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="6" y2="12"></line><line x1="18" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line></svg>
+                Memperbarui...
+            </div>
+            
+            <div id="panel-semua" role="tabpanel" aria-labelledby="tab-semua">
+                <!-- Card 1 -->
+                <article class="card" id="card-1">
+                    <div class="card-header">
+                        <h2 class="card-title">Desain UI/UX Mobile</h2>
+                        <button class="delete-btn" aria-label="Hapus Desain UI/UX Mobile" onclick="triggerDelete('card-1')">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2-2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                        </button>
+                    </div>
+                    <p class="card-desc">Buat prototipe interaktif menggunakan prinsip glassmorphism dan dark mode untuk presentasi besok.</p>
+                    
+                    <!-- Undo Overlay (Inline) -->
+                    <div class="undo-overlay" id="undo-card-1" aria-hidden="true">
+                        <span class="undo-text">Item dihapus</span>
+                        <button class="undo-btn" onclick="undoDelete('card-1')">Urungkan</button>
+                    </div>
+                </article>
+
+                <!-- Card 2 -->
+                <article class="card" id="card-2">
+                    <div class="card-header">
+                        <h2 class="card-title">Review Aksesibilitas Web</h2>
+                        <button class="delete-btn" aria-label="Hapus Review Aksesibilitas Web" onclick="triggerDelete('card-2')">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2-2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                        </button>
+                    </div>
+                    <p class="card-desc">Uji coba aplikasi dengan Lighthouse dan Screen Reader untuk memastikan kepatuhan standar WCAG 2.1.</p>
+                    
+                    <!-- Undo Overlay (Inline) -->
+                    <div class="undo-overlay" id="undo-card-2" aria-hidden="true">
+                        <span class="undo-text">Item dihapus</span>
+                        <button class="undo-btn" onclick="undoDelete('card-2')">Urungkan</button>
+                    </div>
+                </article>
+
+                <!-- Card 3 -->
+                <article class="card" id="card-3">
+                    <div class="card-header">
+                        <h2 class="card-title">Meeting Tim Pengembang</h2>
+                        <button class="delete-btn" aria-label="Hapus Meeting Tim Pengembang" onclick="triggerDelete('card-3')">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2-2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                        </button>
+                    </div>
+                    <p class="card-desc">Sinkronisasi progres sprint minggu ini. Diskusikan solusi atas bug navigasi pada perangkat iOS.</p>
+                    
+                    <!-- Undo Overlay (Inline) -->
+                    <div class="undo-overlay" id="undo-card-3" aria-hidden="true">
+                        <span class="undo-text">Item dihapus</span>
+                        <button class="undo-btn" onclick="undoDelete('card-3')">Urungkan</button>
+                    </div>
+                </article>
+            </div>
+        </main>
+
+        <!-- Bottom Menu -->
+        <nav class="bottom-menu" role="navigation" aria-label="Navigasi Bawah">
+            <button class="bottom-item active" aria-label="Halaman Beranda" aria-current="page">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                <span>Beranda</span>
+            </button>
+            <button class="bottom-item" aria-label="Menu Pencarian">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <span>Cari</span>
+            </button>
+            <button class="bottom-item" aria-label="Tambah Tugas Baru">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <span>Tambah</span>
+            </button>
+            <button class="bottom-item" aria-label="Notifikasi dan Pesan">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                <span>Pesan</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Logika Javascript -->
+    <script>
+        // --- Drawer (Burger Menu) Logic ---
+        const burgerBtn = document.getElementById('burgerBtn');
+        const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+        const drawer = document.getElementById('drawer');
+        const drawerOverlay = document.getElementById('drawerOverlay');
+
+        function toggleDrawer() {
+            const isActive = drawer.classList.contains('active');
+            if (isActive) {
+                drawer.classList.remove('active');
+                drawerOverlay.classList.remove('active');
+                burgerBtn.setAttribute('aria-expanded', 'false');
+                drawer.setAttribute('aria-hidden', 'true');
+                drawerOverlay.setAttribute('aria-hidden', 'true');
+            } else {
+                drawer.classList.add('active');
+                drawerOverlay.classList.add('active');
+                burgerBtn.setAttribute('aria-expanded', 'true');
+                drawer.setAttribute('aria-hidden', 'false');
+                drawerOverlay.setAttribute('aria-hidden', 'false');
+            }
+        }
+
+        burgerBtn.addEventListener('click', toggleDrawer);
+        closeDrawerBtn.addEventListener('click', toggleDrawer);
+        drawerOverlay.addEventListener('click', toggleDrawer);
+
+        // --- Top Apps Menu Logic ---
+        const topAppsBtn = document.getElementById('topAppsBtn');
+        const topSubmenu = document.getElementById('topSubmenu');
+
+        topAppsBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isActive = topSubmenu.classList.contains('active');
+            if (isActive) {
+                topSubmenu.classList.remove('active');
+                topAppsBtn.setAttribute('aria-expanded', 'false');
+            } else {
+                topSubmenu.classList.add('active');
+                topAppsBtn.setAttribute('aria-expanded', 'true');
+            }
+        });
+
+        // Close submenu when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!topSubmenu.contains(e.target) && !topAppsBtn.contains(e.target)) {
+                topSubmenu.classList.remove('active');
+                topAppsBtn.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        // --- Tabs Bar Logic ---
+        const tabs = document.querySelectorAll('.tab');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Hapus active state dari semua tab
+                tabs.forEach(t => {
+                    t.classList.remove('active');
+                    t.setAttribute('aria-selected', 'false');
+                });
+                // Set tab yang diklik menjadi active
+                tab.classList.add('active');
+                tab.setAttribute('aria-selected', 'true');
+            });
+        });
+
+        // --- Bottom Menu Logic ---
+        const bottomItems = document.querySelectorAll('.bottom-item');
+        bottomItems.forEach(item => {
+            item.addEventListener('click', () => {
+                bottomItems.forEach(i => {
+                    i.classList.remove('active');
+                    i.removeAttribute('aria-current');
+                });
+                item.classList.add('active');
+                item.setAttribute('aria-current', 'page');
+            });
+        });
+
+        // --- Pull to Refresh Logic (Touch / Mouse) ---
+        const mainContent = document.getElementById('mainContent');
+        const refreshIndicator = document.getElementById('refreshIndicator');
+        let startY = 0;
+        let isPulling = false;
+        const PULL_THRESHOLD = 60; // pixel distance needed to trigger refresh
+
+        // Dukungan Mobile Touch
+        mainContent.addEventListener('touchstart', e => {
+            if (mainContent.scrollTop === 0) {
+                startY = e.touches[0].clientY;
+                isPulling = true;
+            }
+        }, { passive: true });
+
+        mainContent.addEventListener('touchmove', e => {
+            if (!isPulling) return;
+            const y = e.touches[0].clientY;
+            if (y > startY + PULL_THRESHOLD) {
+                refreshIndicator.classList.add('refreshing');
+            }
+        }, { passive: true });
+
+        mainContent.addEventListener('touchend', () => {
+            if (isPulling && refreshIndicator.classList.contains('refreshing')) {
+                // Simulasi delay request server
+                setTimeout(() => {
+                    refreshIndicator.classList.remove('refreshing');
+                }, 1500);
+            }
+            isPulling = false;
+        });
+
+        // Dukungan Mouse (Desktop Testing)
+        let isMouseDown = false;
+        mainContent.addEventListener('mousedown', e => {
+            if (mainContent.scrollTop === 0) {
+                startY = e.clientY;
+                isMouseDown = true;
+                isPulling = true;
+            }
+        });
+
+        window.addEventListener('mousemove', e => {
+            if (!isMouseDown || !isPulling) return;
+            const y = e.clientY;
+            if (y > startY + PULL_THRESHOLD) {
+                refreshIndicator.classList.add('refreshing');
+            }
+        });
+
+        window.addEventListener('mouseup', () => {
+            if (isMouseDown && refreshIndicator.classList.contains('refreshing')) {
+                // Simulasi delay request server
+                setTimeout(() => {
+                    refreshIndicator.classList.remove('refreshing');
+                }, 1500);
+            }
+            isMouseDown = false;
+            isPulling = false;
+        });
+
+        // --- Inline Undo Delete Logic (Sesuai Syarat: Tanpa Alert/Confirm) ---
+        window.deleteTimeouts = {};
+
+        window.triggerDelete = function(cardId) {
+            const overlay = document.getElementById('undo-' + cardId);
+            overlay.classList.add('active');
+            overlay.setAttribute('aria-hidden', 'false');
+            
+            // Atur waktu mundur untuk penghapusan permanen (misalnya 4 detik)
+            window.deleteTimeouts[cardId] = setTimeout(() => {
+                const card = document.getElementById(cardId);
+                if (card) {
+                    // Animasi menghilang sebelum elemen dibuang
+                    card.classList.add('deleted');
+                    setTimeout(() => card.remove(), 400);
+                }
+            }, 4000);
+        };
+
+        window.undoDelete = function(cardId) {
+            const overlay = document.getElementById('undo-' + cardId);
+            overlay.classList.remove('active');
+            overlay.setAttribute('aria-hidden', 'true');
+            
+            // Batalkan penghapusan permanen karena user menekan 'Urungkan'
+            clearTimeout(window.deleteTimeouts[cardId]);
+        };
+    </script>
+</body>
+</html>
